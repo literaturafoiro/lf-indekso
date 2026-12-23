@@ -50,11 +50,12 @@ a,button,[role="button"],input,select{transition:color var(--transition),backgro
   padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;
   gap:1rem;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm);
 }
-.site-logo{font-family:var(--font-display);font-size:clamp(1.2rem,2vw,1.6rem);font-style:italic;color:var(--color-primary);text-decoration:none}
+.site-logo{min-inline-size:0;font-family:var(--font-display);font-size:clamp(1.2rem,2vw,1.6rem);font-style:italic;color:var(--color-primary);text-decoration:none}
 .site-logo span{color:var(--color-text-muted);font-style:normal;font-size:0.75rem;display:block;font-family:var(--font-body);letter-spacing:0.08em;text-transform:uppercase;margin-top:1.0rem;}
 
+.site-logo img{max-inline-size:100%;height:auto;max-block-size:40px;object-fit:contain;object-position:left}
 .theme-btn{
-  width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   color:var(--color-text-muted);border:1px solid var(--color-border);
 }
 .theme-btn:hover{color:var(--color-text);border-color:var(--color-text)}
@@ -99,12 +100,17 @@ a,button,[role="button"],input,select{transition:color var(--transition),backgro
 table{width:100%;border-collapse:collapse;font-size:0.875rem;min-width:900px}
 thead{background:var(--color-surface);position:sticky;top:0px;z-index:10}
 th{
-  padding:0.75rem 1rem;text-align:left;font-size:0.75rem;font-weight:700;
+  padding:0;text-align:left;font-size:0.75rem;font-weight:700;
   text-transform:uppercase;letter-spacing:0.06em;color:var(--color-text-muted);
   border-bottom:2px solid var(--color-border);white-space:nowrap;
-  cursor:pointer;user-select:none;
 }
-th:hover{color:var(--color-text)}
+.sort-button {
+  display:block; width:100%; min-height:2.75rem; padding:0.75rem 1rem;
+  color:inherit; font:inherit; letter-spacing:inherit; text-transform:inherit; text-align:left;
+}
+.sort-button:hover { color:var(--color-text); }
+.sort-button:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
+.table-wrap:focus-visible, .ms-toggle:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 th .sort-icon{display:inline-block;margin-left:4px;opacity:0.4;font-style:normal}
 th.sorted .sort-icon{opacity:1;color:var(--color-primary)}
 
@@ -144,7 +150,7 @@ td em{background:oklch(from var(--color-primary) l c h/0.18);border-radius:2px;p
 .page-info{font-size:0.8rem;color:var(--color-text-muted);padding:0 0.5rem}
 
 @media(max-width:600px){
-  .search-grid{grid-template-columns:1fr}
+  .search-grid{grid-template-columns:minmax(0,1fr)}
   .site-logo span{display:none}
   .main{padding:1rem}
 }
@@ -158,6 +164,7 @@ td em{background:oklch(from var(--color-primary) l c h/0.18);border-radius:2px;p
   cursor: pointer; font-size: 0.9rem; color: var(--color-text);
   min-height: 2.2rem; transition: border-color .15s;
 }
+.ms-toggle { width: 100%; min-height:44px; text-align:start; }
 .ms-toggle:hover { border-color: var(--color-accent); }
 .ms-arrow { font-size: 0.75rem; color: var(--color-text-muted); margin-left: 6px; transition: transform .2s; }
 .multi-select.open .ms-arrow { transform: rotate(180deg); }
@@ -175,7 +182,8 @@ td em{background:oklch(from var(--color-primary) l c h/0.18);border-radius:2px;p
 }
 .ms-option:hover { background: var(--color-hover, rgba(128,128,128,.08)); }
 .ms-option input[type=checkbox] { accent-color: var(--color-accent); width: 14px; height: 14px; flex-shrink: 0; }
-.ms-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.ms-label { text-align:start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .ms-toggle, .ms-arrow { transition: none; } }
 </style>
 </head>
 <body>
@@ -222,12 +230,12 @@ td em{background:oklch(from var(--color-primary) l c h/0.18);border-radius:2px;p
         </select>
       </div>
       <div class="field-group">
-        <label>Tipologio</label>
+        <label id="ms-tipologio-heading" for="ms-tipologio-toggle">Tipologio</label>
         <div class="multi-select" id="ms-tipologio">
-          <div class="ms-toggle" onclick="toggleMs('ms-tipologio')">
+          <button type="button" class="ms-toggle" id="ms-tipologio-toggle" aria-expanded="false" aria-controls="ms-tipologio-list" aria-labelledby="ms-tipologio-heading ms-tipologio-label" onclick="toggleMs('ms-tipologio', event.detail === 0)">
             <span class="ms-label" id="ms-tipologio-label">— ĉiuj —</span>
-            <span class="ms-arrow">▾</span>
-          </div>
+            <span class="ms-arrow" aria-hidden="true">▾</span>
+          </button>
           <div class="ms-dropdown" id="ms-tipologio-list"></div>
         </div>
       </div>
@@ -236,12 +244,12 @@ td em{background:oklch(from var(--color-primary) l c h/0.18);border-radius:2px;p
         <input type="text" id="f-recenzita" placeholder="ekz. La justuloj…" autocomplete="off">
       </div>
       <div class="field-group">
-        <label>Jaro</label>
+        <label id="ms-jaro-heading" for="ms-jaro-toggle">Jaro</label>
         <div class="multi-select" id="ms-jaro">
-          <div class="ms-toggle" onclick="toggleMs('ms-jaro')">
+          <button type="button" class="ms-toggle" id="ms-jaro-toggle" aria-expanded="false" aria-controls="ms-jaro-list" aria-labelledby="ms-jaro-heading ms-jaro-label" onclick="toggleMs('ms-jaro', event.detail === 0)">
             <span class="ms-label" id="ms-jaro-label">— ĉiuj —</span>
-            <span class="ms-arrow">▾</span>
-          </div>
+            <span class="ms-arrow" aria-hidden="true">▾</span>
+          </button>
           <div class="ms-dropdown" id="ms-jaro-list"></div>
         </div>
       </div>
@@ -254,24 +262,24 @@ td em{background:oklch(from var(--color-primary) l c h/0.18);border-radius:2px;p
   </div>
 
   <div class="results-bar">
-    <div class="results-count" id="results-count"></div>
-    <div style="font-size:0.8rem;color:var(--color-text-muted)">Klaku sur la kapvortoj por ordigi laŭ alfabeta vico</div>
+    <div class="results-count" id="results-count" role="status"></div>
+    <div style="font-size:0.8rem;color:var(--color-text-muted)">Elektu kolumnotitolon por ordigi la rezultojn.</div>
   </div>
 
-  <div class="table-wrap">
-    <table id="results-table" aria-live="polite">
+  <div class="table-wrap" role="region" aria-label="Serĉrezultoj" tabindex="0">
+    <table id="results-table">
       <thead>
         <tr>
-          <th data-col="jaro" onclick="sortBy('jaro')">Jaro<em class="sort-icon">↕</em></th>
-          <th data-col="n-ro" onclick="sortBy('n-ro')">N-ro<em class="sort-icon">↕</em></th>
-          <th data-col="paĝo(j)" onclick="sortBy('paĝo(j)')">Paĝo(j)<em class="sort-icon">↕</em></th>
-          <th data-col="aŭtoro(j)" onclick="sortBy('aŭtoro(j)')">Aŭtoro<em class="sort-icon">↕</em></th>
-          <th data-col="titolo" onclick="sortBy('titolo')">Titolo<em class="sort-icon">↕</em></th>
-          <th data-col="tradukis" onclick="sortBy('tradukis')">Tradukis<em class="sort-icon">↕</em></th>
-          <th data-col="fontlingvo" onclick="sortBy('fontlingvo')">Fontlingvo<em class="sort-icon">↕</em></th>
-          <th data-col="rubriko" onclick="sortBy('rubriko')">Rubriktitolo<em class="sort-icon">↕</em></th>
-          <th data-col="ŝlosilvorto" onclick="sortBy('ŝlosilvorto')">Tipologio<em class="sort-icon">↕</em></th>
-          <th data-col="recenzita verko/filmo" onclick="sortBy('recenzita verko/filmo')">Recenzita verko/filmo<em class="sort-icon">↕</em></th>
+          <th scope="col" data-col="jaro"><button type="button" class="sort-button" onclick="sortBy('jaro')">Jaro<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="n-ro"><button type="button" class="sort-button" onclick="sortBy('n-ro')">N-ro<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="paĝo(j)"><button type="button" class="sort-button" onclick="sortBy('paĝo(j)')">Paĝo(j)<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="aŭtoro(j)"><button type="button" class="sort-button" onclick="sortBy('aŭtoro(j)')">Aŭtoro<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="titolo"><button type="button" class="sort-button" onclick="sortBy('titolo')">Titolo<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="tradukis"><button type="button" class="sort-button" onclick="sortBy('tradukis')">Tradukis<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="fontlingvo"><button type="button" class="sort-button" onclick="sortBy('fontlingvo')">Fontlingvo<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="rubriko"><button type="button" class="sort-button" onclick="sortBy('rubriko')">Rubriktitolo<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="ŝlosilvorto"><button type="button" class="sort-button" onclick="sortBy('ŝlosilvorto')">Tipologio<em class="sort-icon" aria-hidden="true">↕</em></button></th>
+          <th scope="col" data-col="recenzita verko/filmo"><button type="button" class="sort-button" onclick="sortBy('recenzita verko/filmo')">Recenzita verko/filmo<em class="sort-icon" aria-hidden="true">↕</em></button></th>
         </tr>
       </thead>
       <tbody id="results-body">
@@ -324,16 +332,33 @@ function populateSelect(id, key) {
 populateSelect('f-fontlingvo', 'fontlingvo');
 populateSelect('f-rubriko', 'rubriko');
 // Multi-select helper
-function toggleMs(id) {
-  const el = document.getElementById(id);
-  const isOpen = el.classList.contains('open');
-  document.querySelectorAll('.multi-select.open').forEach(e => e.classList.remove('open'));
-  if (!isOpen) el.classList.add('open');
+function setMsOpen(element, open) {
+  element.classList.toggle('open', open);
+  element.querySelector('.ms-toggle').setAttribute('aria-expanded', String(open));
 }
-document.addEventListener('click', e => {
-  if (!e.target.closest('.multi-select')) {
-    document.querySelectorAll('.multi-select.open').forEach(el => el.classList.remove('open'));
-  }
+function closeMultiSelects() {
+  document.querySelectorAll('.multi-select.open').forEach(element => setMsOpen(element, false));
+}
+function toggleMs(id, focusOptions) {
+  const element = document.getElementById(id);
+  const isOpen = element.classList.contains('open');
+  closeMultiSelects();
+  if (isOpen) return;
+  setMsOpen(element, true);
+  if (focusOptions) element.querySelector('input[type="checkbox"]')?.focus();
+}
+document.addEventListener('click', event => {
+  if (!event.target.closest('.multi-select')) closeMultiSelects();
+});
+document.addEventListener('focusin', event => {
+  if (!event.target.closest('.multi-select.open')) closeMultiSelects();
+});
+document.addEventListener('keydown', event => {
+  const element = event.target.closest('.multi-select.open');
+  if (event.key !== 'Escape' || !element) return;
+  event.preventDefault();
+  setMsOpen(element, false);
+  element.querySelector('.ms-toggle').focus();
 });
 
 function buildMs(msId, values) {
@@ -420,20 +445,25 @@ function resetFilters() {
   ['f-fontlingvo','f-rubriko'].forEach(id => document.getElementById(id).value='');
   resetMs('ms-tipologio'); resetMs('ms-jaro');
   sortCol=''; sortDir=1;
-  document.querySelectorAll('th').forEach(th=>{th.classList.remove('sorted');th.querySelector('.sort-icon').textContent='↕';});
+  updateSortHeaders();
   doSearch();
 }
 
 function sortBy(col) {
   if(sortCol===col) sortDir*=-1;
   else { sortCol=col; sortDir=1; }
-  document.querySelectorAll('th').forEach(th=>{
-    th.classList.remove('sorted');
-    th.querySelector('.sort-icon').textContent='↕';
-  });
-  const th = document.querySelector(`th[data-col="${col}"]`);
-  if(th){ th.classList.add('sorted'); th.querySelector('.sort-icon').textContent=sortDir===1?'↑':'↓'; }
+  updateSortHeaders();
   applySort(true);
+}
+
+function updateSortHeaders() {
+  document.querySelectorAll('th[data-col]').forEach(header => {
+    const active = header.dataset.col === sortCol;
+    header.classList.toggle('sorted', active);
+    if (active) header.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
+    else header.removeAttribute('aria-sort');
+    header.querySelector('.sort-icon').textContent = active ? (sortDir === 1 ? '↑' : '↓') : '↕';
+  });
 }
 
 function applySort(rerender) {
@@ -498,7 +528,7 @@ function renderPagination(totalPages) {
 
   range.forEach(p=>{
     if(p==='...') h+=`<span class="page-info">…</span>`;
-    else h+=`<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+    else h+=`<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})"${p===currentPage?' aria-current="page"':''}>${p}</button>`;
   });
 
   h+=`<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''} aria-label="Sekva">&#8594;</button>`;
@@ -510,7 +540,10 @@ function goPage(p) {
   if(p<1||p>totalPages) return;
   currentPage=p;
   render();
-  document.querySelector('.table-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+  const table = document.querySelector('.table-wrap');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  table.focus({ preventScroll: true });
+  table.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
 }
 
 // Debounced live search on text fields
@@ -524,24 +557,12 @@ let debTimer;
     if(e.key==='Enter') doSearch();
   });
 });
-['f-fontlingvo','f-rubriko','f-tipologio','f-jaro'].forEach(id=>{
+['f-fontlingvo','f-rubriko'].forEach(id=>{
   document.getElementById(id).addEventListener('change', doSearch);
 });
 
 // Initial render — all data
 doSearch();
-</script>
-<script>
-  function sendHeight() {
-    window.parent.postMessage(
-      { iframeHeight: document.body.scrollHeight },
-      '*'
-    );
-  }
-  // Invia l'altezza all'inizio e ogni volta che cambia il contenuto
-  const observer = new ResizeObserver(sendHeight);
-  observer.observe(document.body);
-  sendHeight();
 </script>
 <script>
   function sendHeight() {
